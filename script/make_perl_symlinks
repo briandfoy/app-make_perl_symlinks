@@ -190,7 +190,12 @@ sub get_perl_directories ( $base = '/usr/local/perls' ) {
 	}
 
 sub get_perl_version ($path) {
-	my $output = `$path -v`;
+	open my $fh, '-|', $path, '-v' or do {
+		problem( "Could not run <$path -v>: $!" );
+		return [];
+		};
+	my $output = do { local $/; <$fh> } // '';
+	close $fh;
 	return do {
 		if( $output =~ /v (5) \. (\d+) \. (\d+) /xa ) {
 			[ @{^CAPTURE} ];
