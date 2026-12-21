@@ -110,7 +110,7 @@ sub cleanup_dead_symlinks ( $dir ) {
 				$_;
 				};
 			}
-		grep { ! -e readlink }
+		grep { ! -e }
 		grep { -l }
 		map { rel2abs( $_, $dir ) }
 		glob( catfile $dir, '*' );
