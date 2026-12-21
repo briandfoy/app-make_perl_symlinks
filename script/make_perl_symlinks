@@ -27,12 +27,13 @@ make_perl_symlinks - create version-labeled symlinks to perl tools
 =head1 SYNOPSIS
 
 	% make_perl_symlinks
+	% make_perl_symlinks PERLS_DIR LINKS_DIR
 
 =head1 DESCRIPTION
 
 I have many Perl installations, all under F</usr/local/perls>, such as F</usr/local/perls/perl-5.40.0>.
-Instead of putting all of those in my C<PATH>, I make symlinks under F<$ENV{HOME}/bin/perls> so
-I can use a particular version of a tool by the short name, such as F<perl5.40.3> of F<cpan5.40.3>.
+Instead of putting all of those in my C<PATH>, I make symlinks under F<~/bin/perls> so
+I can use a particular version of a tool by the short name, such as F<perl5.40.3> or F<cpan5.40.3>.
 
 	$ ls -l /Users/brian/bin/perls | grep 5.40.3
 	lrwxrwxr-x@ 1 brian  staff  41 Sep  2 18:24 corelist5.40.3 -> /usr/local/perls/perl-5.40.3/bin/corelist
@@ -56,12 +57,27 @@ highest version I have installed:
 	lrwxrwxr-x@ 1 brian  staff  40 Sep  2 19:37 perldoc-latest -> /usr/local/perls/perl-5.42.0/bin/perldoc
 	...
 
+Each time it runs, it first removes every dead symlink in the links
+directory, not only the ones it made. It replaces the C<-latest> links,
+but it leaves any other link that already exists alone.
+
+=head2 Arguments
+
+The first argument is the directory that holds the perl installations.
+The default is F</usr/local/perls>. The second argument is the directory
+for the symlinks. The default is F<~/bin/perls>, which this program
+creates if it doesn't exist.
+
+=head2 Environment
+
+Set C<DEBUG> to a true value to print each step on its own line instead
+of overwriting the progress line.
 
 =head1 SOURCE AVAILABILITY
 
-This source is in Github:
+This source is in GitHub:
 
-	http://github.com/briandfoy/app-make_perl_symlinks
+	https://github.com/briandfoy/app-make_perl_symlinks
 
 =head1 AUTHOR
 

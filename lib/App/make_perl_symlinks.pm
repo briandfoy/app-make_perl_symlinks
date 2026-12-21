@@ -10,7 +10,7 @@ our $VERSION = '0.002_01';
 
 =head1 NAME
 
-App::make_perl_symlinks - Make version-specific sublinks to perl tools
+App::make_perl_symlinks - Make version-specific symlinks to perl tools
 
 =head1 SYNOPSIS
 
@@ -18,17 +18,13 @@ This is a placeholder package for the B<make_perl_symlinks> utility.
 
 =head1 DESCRIPTION
 
-This is a placeholder package for the B<make_perl_symlinks> utility.
-
-=head1 TO DO
-
-=head1 SEE ALSO
+The documentation is in L<make_perl_symlinks>.
 
 =head1 SOURCE AVAILABILITY
 
-This source is in Github:
+This source is in GitHub:
 
-	http://github.com/briandfoy/app-make_perl_symlinks
+	https://github.com/briandfoy/app-make_perl_symlinks
 
 =head1 AUTHOR
 
