@@ -217,7 +217,7 @@ sub make_links ( $perl_path, $version_string, $links_dir = $links_directory ) {
 			? $link_basename
 			: "$link_basename$version_string";
 
-		my $version_link = catfile( $links_directory, $versioned_basename );
+		my $version_link = catfile( $links_dir, $versioned_basename );
 
 		next if( -l $version_link or -e $version_link );
 		progress_overwrite( sprintf "%s linking %s", '   ', $version_link );
