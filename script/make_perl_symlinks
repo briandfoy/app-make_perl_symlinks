@@ -13,8 +13,8 @@ use List::Util            qw(max);
 use Perl::Version;
 use Term::ReadKey         qw(GetTerminalSize);
 
-use constant CHECKMARK => bold . text_green . "\x{2705}" . reset;
-use constant CROSS     => bold . text_red   . "\x{274C}" . reset;
+use constant CHECKMARK => bold . text_green . "\x{2705}" . reset_all;
+use constant CROSS     => bold . text_red   . "\x{274C}" . reset_all;
 use constant COLUMNS   => (GetTerminalSize)[0];
 use constant ROWS      => (GetTerminalSize)[1];
 
@@ -81,7 +81,7 @@ unless( am_debugging ) { no warnings qw(redefine); *debug = sub { 1 } }
 
 my $links_directory = $ARGV[1] // catfile( $ENV{HOME}, 'bin', 'perls' );
 make_path $links_directory;
-die bold . text_red . "$links_directory does not exist!" . reset . "\n"
+die bold . text_red . "$links_directory does not exist!" . reset_all . "\n"
 	unless -d $links_directory;
 
 cleanup_dead_symlinks( $links_directory );
@@ -215,7 +215,7 @@ sub clear () { print +(' ' x COLUMNS) . "\r" }
 
 sub _message ($message, $ansi = [], $fh = \*STDOUT) {
 	$message =~ s/ (?[ [\s] - [\r] ])* \z//x;
-	print { $fh } $ansi->@*, $message, reset, $message =~ m/\v/ ? '' : "\n";
+	print { $fh } $ansi->@*, $message, reset_all, $message =~ m/\v/ ? '' : "\n";
 	}
 
 sub done     ($message) { clear(); _message( CHECKMARK . '  ' . $message,                    ) }

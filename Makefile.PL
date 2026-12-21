@@ -84,7 +84,7 @@ my %WriteMakefile = (
 		},
 
 	'PREREQ_PM' => {
-		'Antsy'                 => '0',
+		'Antsy'                 => '0.908',
 		'File::Basename'        => '0',
 		'File::Path'            => '0',
 		'File::Spec::Functions' => '0',
