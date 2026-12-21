@@ -79,13 +79,14 @@ sub am_debugging () { !! $ENV{'DEBUG'} }
 sub debug    ($message) { _message( "[debug] $message" ) }
 unless( am_debugging ) { no warnings qw(redefine); *debug = sub { 1 } }
 
-my $links_directory = $ARGV[1] // catfile( $ENV{HOME}, 'bin', 'perls' );
+my $perls_directory = rel2abs( $ARGV[0] // '/usr/local/perls' );
+my $links_directory = rel2abs( $ARGV[1] // catfile( $ENV{HOME}, 'bin', 'perls' ) );
 make_path $links_directory;
 die bold . text_red . "$links_directory does not exist!" . reset_all . "\n"
 	unless -d $links_directory;
 
 cleanup_dead_symlinks( $links_directory );
-my @perls_directories = get_perl_directories();
+my @perls_directories = get_perl_directories( $perls_directory );
 
 make_latest( $perls_directories[-1][0] );
 done( "Made latest symlinks for @{[ join '.', $perls_directories[-1][1]->@* ]} in $links_directory" );
