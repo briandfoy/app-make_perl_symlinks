@@ -43,3 +43,7 @@ it.
 
 * Indent with tabs. Closing braces are indented to the level of the block they
   close.
+
+## Git
+
+* Claude may commit when a person tells it to
