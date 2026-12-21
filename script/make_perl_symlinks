@@ -186,11 +186,16 @@ sub make_links ( $perl_path, $version_string, $links_dir = $links_directory ) {
 		my $link         = catfile( $links_directory, $link_basename );
 		my $version_link = catfile( $links_directory, $versioned_basename );
 
-		progress_overwrite( sprintf "%s linking %s", '   ', $link );
-		symlink $bin => $link;
-
-		progress_overwrite( sprintf "%s linking %s", '   ', $version_link );
-		symlink $bin => $version_link;
+		foreach my $l ( $link, $version_link ) {
+			next if( -l $l or -e $l );
+			progress_overwrite( sprintf "%s linking %s", '   ', $l );
+			if( symlink $bin => $l ) {
+				$count++;
+				}
+			else {
+				problem( "Could not create symlink [$!]: $bin => $l!" );
+				}
+			}
 		}
 
 	return $count;
