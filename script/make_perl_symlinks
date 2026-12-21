@@ -87,6 +87,8 @@ die bold . text_red . "$links_directory does not exist!" . reset_all . "\n"
 
 cleanup_dead_symlinks( $links_directory );
 my @perls_directories = get_perl_directories( $perls_directory );
+die bold . text_red . "Found no perls in $perls_directory! Looked for $perls_directory/*/bin/perl." . reset_all . "\n"
+	unless @perls_directories;
 
 make_latest( $perls_directories[-1][0] );
 done( "Made latest symlinks for @{[ join '.', $perls_directories[-1][1]->@* ]} in $links_directory" );
