@@ -1,5 +1,5 @@
 #!/Users/brian/bin/perl
-use 5.034;
+use v5.44;
 use utf8;
 use open qw(:std :utf8);
 use warnings;

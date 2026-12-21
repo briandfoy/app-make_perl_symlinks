@@ -26,8 +26,9 @@ it.
 
 ## Perl and prerequisites
 
-* The minimum perl is v5.34 (`MIN_PERL_VERSION` in `Makefile.PL`, `use 5.034`
-  in the script).
+* The minimum perl is v5.44 (`MIN_PERL_VERSION` in `Makefile.PL`, `use v5.44`
+  in the script), where the extended character class `(?[ ])` in `_message`
+  is no longer experimental.
 * Antsy supplies the terminal colors. Since 0.908 it doesn't export `reset`;
   a bare `reset` is Perl's builtin. Use `reset_all`, which is why
   `Makefile.PL` requires Antsy 0.908.

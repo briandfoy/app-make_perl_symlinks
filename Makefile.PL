@@ -61,7 +61,7 @@ my $github    = 'https://github.com/briandfoy/app-make_perl_symlinks';
 my $main_file = catfile( 'lib', split /::/, "$module.pm" );
 
 my %WriteMakefile = (
-	'MIN_PERL_VERSION' => '5.034',
+	'MIN_PERL_VERSION' => '5.044',
 
 	'NAME'          => $module,
 	'ABSTRACT_FROM' => $main_file,
