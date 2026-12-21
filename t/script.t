@@ -14,20 +14,14 @@ plan skip_all => 'The fake perls are shell scripts' if $^O eq 'MSWin32';
 my $script = rel2abs( catfile( qw(script make_perl_symlinks) ) );
 BAIL_OUT( "Could not find $script" ) unless -e $script;
 
-my @versions = qw(5.40.3 5.42.1);
+# 5.43.5 is a development version, so the latest links skip it.
+my @versions = qw(5.40.3 5.42.1 5.43.5);
 
 my $start = getcwd();
 my $dir   = tempdir( CLEANUP => 1 );
 chdir $dir or BAIL_OUT( "Could not change to $dir: $!" );
 
-foreach my $version ( @versions ) {
-	my $bin = catfile( 'fakeperls', "perl-$version", 'bin' );
-	make_path $bin;
-	my $answer = qq(echo "This is perl 5 (v$version) built for testing");
-	write_program( catfile( $bin, 'perl' ),          $answer );
-	write_program( catfile( $bin, "perl$version" ), $answer );
-	write_program( catfile( $bin, 'cpan' ),          'echo cpan' );
-	}
+make_fake_perl( 'fakeperls', $_ ) for @versions;
 
 make_path 'links';
 write_program( catfile( qw(links real-tool) ), 'echo real-tool' );
@@ -48,8 +42,8 @@ subtest 'first run' => sub {
 		[ sort keys %first_links ],
 		[ sort qw(
 			alias real-tool
-			cpan cpan-latest cpan5.40.3 cpan5.42.1
-			perl perl-latest perl5.40.3 perl5.42.1
+			cpan cpan-latest cpan5.40.3 cpan5.42.1 cpan5.43.5
+			perl perl-latest perl5.40.3 perl5.42.1 perl5.43.5
 			) ],
 		'makes the expected links, with no doubled versions';
 
@@ -73,12 +67,10 @@ subtest 'first run' => sub {
 	is dirname( $first_links{'perl-latest'} // '' ), $latest_bin,
 		'perl-latest points to the latest perl';
 
-	# What the plain links should point to isn't settled, so check only
-	# that they point into the fake perls.
-	foreach my $name ( qw(perl cpan) ) {
-		like $first_links{$name} // '', qr/\A\Q$perls\E/,
-			"$name points into the fake perls";
-		}
+	is $first_links{cpan}, catfile( $latest_bin, 'cpan' ),
+		'cpan points to the latest perl';
+	is dirname( $first_links{perl} // '' ), $latest_bin,
+		'perl points to the latest perl';
 
 	foreach my $name ( grep { ! /\A(?:alias|real-tool)\z/ } keys %first_links ) {
 		ok file_name_is_absolute( $first_links{$name} // '' ),
@@ -102,8 +94,33 @@ subtest 'no perls' => sub {
 	is_deeply { read_links( 'links' ) }, \%first_links, 'changes no links';
 	};
 
+subtest 'only development perls' => sub {
+	make_fake_perl( 'devperls', '5.43.5' );
+	make_path 'devlinks';
+	my( $output, $stderr, $exit ) = run_script( qw(devperls devlinks) );
+	is $exit,   0,  'exits with 0';
+	is $stderr, '', 'no warnings or errors';
+	like $output, qr/Found no stable perl/, 'says it found no stable perl';
+	is_deeply
+		[ sort keys %{ { read_links( 'devlinks' ) } } ],
+		[ qw(cpan5.43.5 perl5.43.5) ],
+		'makes only the versioned links';
+	};
+
 chdir $start;
 done_testing();
+
+# Makes a perl-VERSION/bin with perl, perlVERSION and cpan, all shell
+# scripts. The perls answer -v with VERSION.
+sub make_fake_perl {
+	my( $dir, $version ) = @_;
+	my $bin = catfile( $dir, "perl-$version", 'bin' );
+	make_path $bin;
+	my $answer = qq(echo "This is perl 5 (v$version) built for testing");
+	write_program( catfile( $bin, 'perl' ),          $answer );
+	write_program( catfile( $bin, "perl$version" ), $answer );
+	write_program( catfile( $bin, 'cpan' ),          'echo cpan' );
+	}
 
 # Returns each name in the directory with its link target, or undef
 # for a name that isn't a link.

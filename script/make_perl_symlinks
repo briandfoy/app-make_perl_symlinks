@@ -44,7 +44,10 @@ I can use a particular version of a tool by the short name, such as F<perl5.40.3
 	...
 
 I also make links such as F<perl-latest> to point to whatever version is the
-highest version I have installed:
+highest stable version I have installed. Development versions, which have an
+odd minor version such as 5.43, don't count. The plain names, such as F<perl>
+and F<cpan>, point to that same version. A tool that the latest version
+doesn't have gets only versioned links:
 
 	$ ls -l /Users/brian/bin/perls | grep latest
 	lrwxrwxr-x@ 1 brian  staff  43 Sep  2 19:37 cpan-audit-latest -> /usr/local/perls/perl-5.42.0/bin/cpan-audit
@@ -58,8 +61,9 @@ highest version I have installed:
 	...
 
 Each time it runs, it first removes every dead symlink in the links
-directory, not only the ones it made. It replaces the C<-latest> links,
-but it leaves any other link that already exists alone.
+directory, not only the ones it made. It replaces the C<-latest> links
+and the plain links, but it leaves any other link that already exists
+alone.
 
 =head2 Arguments
 
@@ -106,8 +110,14 @@ my @perls_directories = get_perl_directories( $perls_directory );
 die bold . text_red . "Found no perls in $perls_directory! Looked for $perls_directory/*/bin/perl." . reset_all . "\n"
 	unless @perls_directories;
 
-make_latest( $perls_directories[-1][0] );
-done( "Made latest symlinks for @{[ join '.', $perls_directories[-1][1]->@* ]} in $links_directory" );
+my( $latest ) = grep { $_->[1][1] % 2 == 0 } reverse @perls_directories;
+if( $latest ) {
+	make_latest( $latest->[0] );
+	done( "Made latest and plain symlinks for @{[ join '.', $latest->[1]->@* ]} in $links_directory" );
+	}
+else {
+	problem( "Found no stable perl, so made no latest or plain symlinks" );
+	}
 # say dumper(\@perls_directories);
 
 my $count = 0;
@@ -202,18 +212,15 @@ sub make_links ( $perl_path, $version_string, $links_dir = $links_directory ) {
 			? $link_basename
 			: "$link_basename$version_string";
 
-		my $link         = catfile( $links_directory, $link_basename );
 		my $version_link = catfile( $links_directory, $versioned_basename );
 
-		foreach my $l ( $link, $version_link ) {
-			next if( -l $l or -e $l );
-			progress_overwrite( sprintf "%s linking %s", '   ', $l );
-			if( symlink $bin => $l ) {
-				$count++;
-				}
-			else {
-				problem( "Could not create symlink [$!]: $bin => $l!" );
-				}
+		next if( -l $version_link or -e $version_link );
+		progress_overwrite( sprintf "%s linking %s", '   ', $version_link );
+		if( symlink $bin => $version_link ) {
+			$count++;
+			}
+		else {
+			problem( "Could not create symlink [$!]: $bin => $version_link!" );
 			}
 		}
 
@@ -225,13 +232,15 @@ sub make_latest ( $latest_perl_path ) {
 		my $basename = basename( $bin );
 		$basename =~ s/5\.\d+\.\d+\z//;
 
-		my $link = catfile( $links_directory, "$basename-latest" );
-		progress_overwrite( sprintf "%s linking %s for latest", '   ', $bin );
-		if( -e $link ) {
-			unlink $link or problem( "Could not unlink <$link>: $!" );
+		foreach my $name ( "$basename-latest", $basename ) {
+			my $link = catfile( $links_directory, $name );
+			progress_overwrite( sprintf "%s linking %s for latest", '   ', $link );
+			if( -l $link ) {
+				unlink $link or problem( "Could not unlink <$link>: $!" );
+				}
+			symlink $bin, $link or
+				problem( "Could not create latest symlink [$!]: <$bin> => <$link>!" );
 			}
-		symlink $bin, $link or
-			problem( "Could not create latest symlink [$!]: <$bin> => <$link>!" );
 		}
 	}
 
