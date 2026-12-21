@@ -13,8 +13,10 @@ use Term::ReadKey         qw(GetTerminalSize);
 
 use constant CHECKMARK => bold . text_green . "\x{2705}" . reset_all;
 use constant CROSS     => bold . text_red   . "\x{274C}" . reset_all;
-use constant COLUMNS   => (GetTerminalSize)[0];
-use constant ROWS      => (GetTerminalSize)[1];
+use constant COLUMNS   => do {
+	local $SIG{__WARN__} = sub { 1 };
+	(GetTerminalSize)[0] // 80;
+	};
 
 =encoding utf8
 
@@ -231,7 +233,7 @@ sub progress ($message) { _message( '  ' .             $message, [bold, text_gre
 
 sub progress_overwrite ($message) {
 	state $separator = am_debugging ? "\n" : "\r";
-	_message( (' ' x ROWS) . "\r" ) unless am_debugging;
+	_message( (' ' x COLUMNS) . "\r" ) unless am_debugging;
 	_message( '  ' .             $message . $separator, [bold, text_green] );
 	}
 
