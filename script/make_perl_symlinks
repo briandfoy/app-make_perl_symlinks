@@ -9,8 +9,6 @@ use Antsy                 qw(:all);
 use File::Basename;
 use File::Spec::Functions qw(rel2abs catfile);
 use File::Path            qw(make_path);
-use List::Util            qw(max);
-use Perl::Version;
 use Term::ReadKey         qw(GetTerminalSize);
 
 use constant CHECKMARK => bold . text_green . "\x{2705}" . reset_all;

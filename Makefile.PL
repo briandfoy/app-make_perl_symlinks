@@ -88,7 +88,7 @@ my %WriteMakefile = (
 		'File::Basename'        => '0',
 		'File::Path'            => '0',
 		'File::Spec::Functions' => '0',
-		'Perl::Version'         => '0',
+		'Term::ReadKey'         => '0',
 		},
 
 	'META_MERGE' => {
