@@ -271,7 +271,12 @@ sub progress ($message) { _message( '  ' .             $message, [bold, text_gre
 
 sub progress_overwrite ($message) {
 	state $separator = am_debugging ? "\n" : "\r";
-	_message( (' ' x COLUMNS) . "\r" ) unless am_debugging;
-	_message( '  ' .             $message . $separator, [bold, text_green] );
+	$message = "  $message";
+	unless( am_debugging ) {
+		_message( (' ' x COLUMNS) . "\r" );
+		# \r can't get back to the start of a line that wrapped
+		$message = substr $message, 0, COLUMNS;
+		}
+	_message( $message . $separator, [bold, text_green] );
 	}
 

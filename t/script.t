@@ -138,6 +138,17 @@ subtest 'only development perls' => sub {
 		'makes only the versioned links';
 	};
 
+# A progress line that wraps leaves part of itself on the screen.
+subtest 'narrow terminal' => sub {
+	local @ENV{qw(COLUMNS LINES)} = ( 40, 24 );
+	my( $output, $stderr, $exit ) = run_script( qw(fakeperls links) );
+	is $exit,   0,  'exits with 0';
+	is $stderr, '', 'no warnings or errors';
+	like $output, qr/linking/, 'shows progress';
+	my @wrapped = grep { length > 40 } $output =~ /([^\r\n]*)\r/g;
+	is scalar @wrapped, 0, 'no progress line is wider than the terminal';
+	};
+
 chdir $start;
 done_testing();
 
