@@ -1,0 +1,52 @@
+#!/Users/brian/bin/perls/perl5.12.2
+
+use 5.010;
+
+use strict;
+use warnings;
+
+use File::Basename;
+use File::Spec::Functions;
+
+my $perls_directory = catfile(
+	$ARGV[0] // '/usr/local/perls', #//
+	'perl*'
+	);
+die "$perls_directory does not exist!\n"
+	unless -d dirname $perls_directory;
+
+my $links_directory = $ARGV[1] // catfile( $ENV{HOME}, 'bin', 'perls' ); #/
+die "$links_directory does not exist!\n" unless -d $links_directory;
+
+foreach my $directory ( glob( $perls_directory ) )
+	{
+	say "Processing $directory...";
+
+	unless( -e catfile( $directory, 'bin' ) )
+		{
+		say "\tNo bin/ directory. Skipping!";
+		next;
+		}
+
+	my @perls = glob( catfile( $directory, qw( bin perl5* ) ) );	
+
+	my( $perl_version ) = $perls[0] =~ m/(5\.\d+\.\d+)\z/;
+	say "\tperl version is $perl_version";
+
+	foreach my $bin ( glob( catfile( $directory, 'bin', '*' ) ) )
+		{
+		say "\tFound $bin";
+		my $basename = basename( $bin );
+
+		my $link_basename = do {
+			if( $basename =~ m/5\.\d+\.\d+\z/) { $basename }
+			else                               { "$basename$perl_version" }
+			};
+
+		my $link = catfile( $links_directory, $link_basename );
+		next if -e $link;
+		say "\t\tlinking $bin => $link";
+		symlink $bin => $link or
+			warn "\t\tCould not create symlink [$!]: $bin => $link!";
+		}
+	}
