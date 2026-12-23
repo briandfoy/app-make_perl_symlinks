@@ -1,4 +1,16 @@
 # Changes for App::make_perl_symlinks
 
+0.002_02 2026-12-23T18:53:46Z
+	* require v5.44, Antsy 0.908, and Term::ReadKey
+	* make links such as perl-latest and plain links such as perl, which
+	  point to the latest stable perl that has that tool
+	* take the perls directory and the links directory as arguments
+	* don't remove live relative symlinks from the links directory
+	* report the number of new links, any link it can't make, and when
+	  there are no perls
+	* keep progress lines within the width of the terminal
+	* document the program and test it against a fake tree of perls
+	* add examples/make_links.2012, an earlier program for the same job
+
 0.001_01 2025-09-02T19:31:08Z
 	* initial module creation from random script I've had
