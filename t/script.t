@@ -23,6 +23,9 @@ chdir $dir or BAIL_OUT( "Could not change to $dir: $!" );
 
 make_fake_perl( 'fakeperls', $_ ) for @versions;
 
+# The latest stable perl, 5.42.1, doesn't have perlcritic.
+write_program( fake_bin( $_, 'perlcritic' ), 'echo perlcritic' ) for qw(5.40.3 5.43.5);
+
 make_path 'links';
 write_program( catfile( qw(links real-tool) ), 'echo real-tool' );
 symlink 'real-tool',    catfile( qw(links alias) ) or BAIL_OUT( "Could not make alias: $!" );
@@ -35,7 +38,7 @@ subtest 'first run' => sub {
 	my( $output, $stderr, $exit ) = run_script( qw(fakeperls links) );
 	is $exit,   0,  'exits with 0';
 	is $stderr, '', 'no warnings or errors';
-	like $output, qr/Made 6 symlinks in /, 'counts the links it made';
+	like $output, qr/Made 8 symlinks in /, 'counts the links it made';
 
 	%first_links = read_links( 'links' );
 	is_deeply
@@ -44,6 +47,7 @@ subtest 'first run' => sub {
 			alias real-tool
 			cpan cpan-latest cpan5.40.3 cpan5.42.1 cpan5.43.5
 			perl perl-latest perl5.40.3 perl5.42.1 perl5.43.5
+			perlcritic perlcritic-latest perlcritic5.40.3 perlcritic5.43.5
 			) ],
 		'makes the expected links, with no doubled versions';
 
@@ -72,6 +76,11 @@ subtest 'first run' => sub {
 	is dirname( $first_links{perl} // '' ), $latest_bin,
 		'perl points to the latest perl';
 
+	foreach my $name ( qw(perlcritic perlcritic-latest) ) {
+		is $first_links{$name}, rel2abs( fake_bin( '5.40.3', 'perlcritic' ) ),
+			"$name points to the latest stable perl that has perlcritic";
+		}
+
 	foreach my $name ( grep { ! /\A(?:alias|real-tool)\z/ } keys %first_links ) {
 		ok file_name_is_absolute( $first_links{$name} // '' ),
 			"$name has an absolute target";
@@ -94,6 +103,28 @@ subtest 'no perls' => sub {
 	is_deeply { read_links( 'links' ) }, \%first_links, 'changes no links';
 	};
 
+subtest 'tool added to a newer perl' => sub {
+	my $new = fake_bin( '5.42.1', 'perlcritic' );
+	write_program( $new, 'echo perlcritic' );
+	my( $output, $stderr, $exit ) = run_script( qw(fakeperls links) );
+	is $exit,   0,  'exits with 0';
+	is $stderr, '', 'no warnings or errors';
+
+	my %expected = (
+		%first_links,
+		map { $_ => rel2abs( $new ) } qw(perlcritic perlcritic-latest perlcritic5.42.1)
+		);
+	is_deeply { read_links( 'links' ) }, \%expected, 'moves only the links for that tool';
+	};
+
+subtest 'tool removed from a newer perl' => sub {
+	ok unlink( fake_bin( '5.42.1', 'perlcritic' ) ), 'removes the tool';
+	my( $output, $stderr, $exit ) = run_script( qw(fakeperls links) );
+	is $exit,   0,  'exits with 0';
+	is $stderr, '', 'no warnings or errors';
+	is_deeply { read_links( 'links' ) }, \%first_links, 'moves the links back';
+	};
+
 subtest 'only development perls' => sub {
 	make_fake_perl( 'devperls', '5.43.5' );
 	make_path 'devlinks';
@@ -109,6 +140,12 @@ subtest 'only development perls' => sub {
 
 chdir $start;
 done_testing();
+
+# The path to a program in one of the perls in fakeperls
+sub fake_bin {
+	my( $version, $program ) = @_;
+	return catfile( 'fakeperls', "perl-$version", 'bin', $program );
+	}
 
 # Makes a perl-VERSION/bin with perl, perlVERSION and cpan, all shell
 # scripts. The perls answer -v with VERSION.
